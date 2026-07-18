@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard premium untuk memantau status WhatsApp AI bot, mengelola knowledge base, dan membaca riwayat obrolan pengguna.">
+  <title>CS Bot — Dashboard WhatsApp AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070914;
+      --bg-soft: #0d1224;
+      --card: rgba(13, 18, 36, 0.72);
+      --card-strong: rgba(17, 24, 48, 0.86);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --text: #f8fbff;
+      --muted: #99a7bd;
+      --faint: #64748b;
+      --primary: #7c3aed;
+      --primary-2: #06b6d4;
+      --primary-3: #22c55e;
+      --danger: #fb7185;
+      --warning: #fbbf24;
+      --ok: #34d399;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(124, 58, 237, 0.34), transparent 30%),
+        radial-gradient(circle at 88% 6%, rgba(6, 182, 212, 0.25), transparent 28%),
+        radial-gradient(circle at 80% 82%, rgba(34, 197, 94, 0.15), transparent 34%),
+        linear-gradient(135deg, #070914 0%, #10172f 52%, #130f2f 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.85), transparent);
+    }
+
+    h1, h2, h3, .brand-name { font-family: 'Outfit', sans-serif; }
+
+    .shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .sidebar, .topbar, .panel, .metric-card, .engine-card, .qr-container, .chat-viewer, .chats-list {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.035));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 28px;
+      height: calc(100vh - 56px);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      left: -90px;
+      bottom: -90px;
+      background: radial-gradient(circle, rgba(124,58,237,.28), transparent 68%);
+      pointer-events: none;
+    }
+
+    .brand-section { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .brand-logo {
+      width: 52px; height: 52px; border-radius: 18px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4 55%, #34d399);
+      color: white; font-weight: 900; letter-spacing: -1px;
+      box-shadow: 0 16px 38px rgba(124,58,237,.36);
+    }
+    .brand-name { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+    .brand-subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .nav-menu { list-style: none; display: grid; gap: 10px; margin-top: 8px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      min-height: 50px; padding: 13px 14px; border-radius: 17px;
+      color: var(--muted); cursor: pointer; user-select: none;
+      border: 1px solid transparent; transition: .25s var(--ease);
+    }
+    .nav-icon { width: 30px; height: 30px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.06); }
+    .nav-item:hover { color: var(--text); transform: translateX(4px); background: rgba(255,255,255,.055); }
+    .nav-item.active {
+      color: white; border-color: rgba(124,58,237,.38);
+      background: linear-gradient(135deg, rgba(124,58,237,.25), rgba(6,182,212,.12));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 34px rgba(0,0,0,.22);
+    }
+
+    .sidebar-footer {
+      margin-top: auto; padding: 16px; border-radius: 20px;
+      background: rgba(255,255,255,.055); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px; line-height: 1.6;
+      position: relative; z-index: 1;
+    }
+
+    .main-content { min-width: 0; display: grid; gap: 22px; }
+
+    .topbar {
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .eyebrow { color: #67e8f9; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-size: clamp(28px, 4vw, 48px); line-height: 1; letter-spacing: -.045em; margin-top: 8px; }
+    .hero-copy { color: var(--muted); margin-top: 10px; max-width: 680px; line-height: 1.7; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 11px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      border: 1px solid var(--line-strong); background: rgba(255,255,255,.06);
+      white-space: nowrap;
+    }
+    .status-badge::before { content: ''; width: 9px; height: 9px; border-radius: 99px; background: currentColor; box-shadow: 0 0 18px currentColor; }
+    .status-badge.connected { color: var(--ok); background: rgba(52,211,153,.11); border-color: rgba(52,211,153,.25); }
+    .status-badge.disconnected { color: var(--danger); background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.26); }
+    .status-badge.connecting { color: var(--warning); background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.26); animation: pulse 1.7s infinite; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .metric-card, .engine-card {
+      border-radius: var(--radius-lg); padding: 20px; position: relative; overflow: hidden;
+      transition: transform .25s var(--ease), border-color .25s var(--ease);
+    }
+    .metric-card:hover, .engine-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.22); }
+    .metric-card::after, .engine-card::after {
+      content: ''; position: absolute; inset: auto -30px -60px auto; width: 130px; height: 130px;
+      background: radial-gradient(circle, rgba(6,182,212,.18), transparent 70%); pointer-events: none;
+    }
+    .metric-label, .engine-label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .metric-value, .engine-value { display: block; margin-top: 10px; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+    .metric-note { color: var(--faint); font-size: 13px; margin-top: 8px; }
+
+    .panel {
+      display: none; border-radius: var(--radius-xl); padding: 26px;
+      animation: fadeIn .35s var(--ease);
+    }
+    .panel.active { display: block; }
+    .panel-title {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      padding-bottom: 20px; margin-bottom: 22px; border-bottom: 1px solid var(--line);
+    }
+    .panel-title h2 { font-size: 25px; letter-spacing: -.03em; }
+    .panel-title p { color: var(--muted); margin-top: 6px; line-height: 1.6; }
+    .pill { color: #bae6fd; border: 1px solid rgba(14,165,233,.24); background: rgba(14,165,233,.11); padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+    .engine-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    .qr-container {
+      margin-top: 22px; border-radius: var(--radius-lg); padding: 28px;
+      display: none; align-items: center; justify-content: space-between; gap: 24px;
+      background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(6,182,212,.08));
+    }
+    .qr-copy h3 { font-size: 24px; margin-bottom: 8px; }
+    .qr-copy p, .qr-instruction { color: var(--muted); line-height: 1.7; }
+    .qr-image { padding: 14px; border-radius: 24px; background: white; box-shadow: 0 24px 70px rgba(6,182,212,.23); }
+    .qr-image img { display: block; width: 238px; height: 238px; border-radius: 12px; }
+
+    .editor-container { display: grid; gap: 16px; }
+    .editor-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+    .text-editor {
+      width: 100%; min-height: 460px; resize: vertical; outline: none;
+      color: var(--text); line-height: 1.7; font-size: 15px;
+      padding: 22px; border-radius: 22px; border: 1px solid var(--line);
+      background: rgba(3, 7, 18, .52); transition: .25s var(--ease);
+    }
+    .text-editor:focus { border-color: rgba(6,182,212,.55); box-shadow: 0 0 0 4px rgba(6,182,212,.09); }
+    .btn-save {
+      justify-self: end; border: 0; cursor: pointer; color: white;
+      padding: 14px 22px; border-radius: 16px; font-weight: 800; font-size: 15px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      box-shadow: 0 18px 36px rgba(6,182,212,.18);
+      transition: .25s var(--ease);
+    }
+    .btn-save:hover { transform: translateY(-2px); box-shadow: 0 24px 48px rgba(124,58,237,.25); }
+    .btn-save:active { transform: translateY(0) scale(.98); }
+    .btn-save:disabled { cursor: not-allowed; opacity: .62; transform: none; }
+
+    .model-control {
+      margin-top: 18px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: rgba(3, 7, 18, .34);
+      display: grid;
+      gap: 14px;
+    }
+    .model-control-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .model-control-header h3 { font-size: 19px; letter-spacing: -.02em; }
+    .model-control-header p { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.5; }
+    .model-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+    .model-select-wrap { display: grid; gap: 8px; }
+    .model-select-wrap label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .model-select {
+      width: 100%;
+      color: var(--text);
+      background: rgba(3, 7, 18, .64);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      outline: none;
+      font-weight: 700;
+    }
+    .model-select:focus { border-color: rgba(6,182,212,.55); box-shadow: 0 0 0 4px rgba(6,182,212,.09); }
+    .model-select option { background: #0d1224; color: var(--text); }
+
+    .chats-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; height: 610px; }
+    .chats-list { border-radius: 22px; padding: 12px; overflow-y: auto; background: rgba(3,7,18,.36); box-shadow: none; }
+    .chat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px; border-radius: 16px; cursor: pointer;
+      color: var(--muted); border: 1px solid transparent; transition: .2s var(--ease);
+    }
+    .chat-item:hover { background: rgba(255,255,255,.055); color: var(--text); }
+    .chat-item.active { color: white; background: rgba(124,58,237,.16); border-color: rgba(124,58,237,.28); }
+    .chat-phone { font-weight: 800; font-size: 14px; }
+    .chat-badge { min-width: 28px; text-align: center; padding: 5px 8px; border-radius: 999px; color: white; font-weight: 900; font-size: 12px; background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+
+    .chat-viewer { border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; background: rgba(3,7,18,.42); box-shadow: none; }
+    .viewer-header { padding: 18px 20px; border-bottom: 1px solid var(--line); font-weight: 900; background: rgba(255,255,255,.035); }
+    .viewer-body { flex: 1; padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .message-bubble {
+      max-width: min(78%, 720px); padding: 13px 16px; border-radius: 18px;
+      line-height: 1.62; font-size: 14px; white-space: pre-wrap;
+      animation: pop .22s var(--ease);
+    }
+    .message-bubble.user { align-self: flex-end; color: white; background: linear-gradient(135deg, #7c3aed, #2563eb); border-bottom-right-radius: 6px; }
+    .message-bubble.assistant { align-self: flex-start; color: var(--text); background: rgba(255,255,255,.07); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+    .empty-viewer { height: 100%; min-height: 120px; display: grid; place-items: center; text-align: center; color: var(--muted); line-height: 1.6; padding: 18px; }
+
+    .toast {
+      position: fixed; right: 26px; bottom: 26px; z-index: 20;
+      padding: 14px 18px; border-radius: 16px; color: white; font-weight: 800;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      box-shadow: 0 24px 60px rgba(0,0,0,.36);
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: .25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: linear-gradient(135deg, #fb7185, #f97316); }
+
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .62; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+
+    @media (max-width: 1040px) {
+      .shell { grid-template-columns: 1fr; padding: 18px; }
+      .sidebar { position: relative; top: 0; height: auto; }
+      .nav-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sidebar-footer { display: none; }
+      .metrics-grid, .engine-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .topbar, .panel-title, .qr-container { flex-direction: column; align-items: stretch; }
+      .nav-menu { grid-template-columns: 1fr; }
+      .chats-layout { grid-template-columns: 1fr; height: auto; }
+      .chats-list { max-height: 240px; }
+      .chat-viewer { min-height: 520px; }
+      .message-bubble { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Navigasi dashboard">
+      <div class="brand-section">
+        <div class="brand-logo">AI</div>
+        <div>
+          <div class="brand-name">CS Bot</div>
+          <div class="brand-subtitle">WhatsApp AI Control Center</div>
+        </div>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item active" onclick="switchTab('status', event)"><span class="nav-icon">⚡</span><span>Status Koneksi</span></li>
+        <li class="nav-item" onclick="switchTab('knowledge', event)"><span class="nav-icon">🧠</span><span>Knowledge Base</span></li>
+        <li class="nav-item" onclick="switchTab('chats', event)"><span class="nav-icon">💬</span><span>Riwayat Obrolan</span></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <strong>Server lokal</strong><br>
+        http://localhost:3000<br>
+        Data status diperbarui otomatis tiap 3 detik.
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Live Operations</div>
+          <h1>Dashboard Bot WhatsApp</h1>
+          <p class="hero-copy">Pantau koneksi, model AI aktif, knowledge base, dan histori chat pelanggan dari satu panel modern.</p>
+        </div>
+        <span id="connection-badge" class="status-badge disconnected">Disconnected</span>
+      </header>
+
+      <section class="metrics-grid" aria-label="Ringkasan dashboard">
+        <div class="metric-card"><span class="metric-label">Koneksi</span><span class="metric-value" id="metric-status">-</span><div class="metric-note">Realtime dari WhatsApp client</div></div>
+        <div class="metric-card"><span class="metric-label">Provider</span><span class="metric-value" id="metric-provider">-</span><div class="metric-note">Engine AI aktif</div></div>
+        <div class="metric-card"><span class="metric-label">Total Chat</span><span class="metric-value" id="metric-chats">-</span><div class="metric-note">Riwayat tersimpan</div></div>
+        <div class="metric-card"><span class="metric-label">Request AI</span><span class="metric-value" id="metric-usage">-</span><div class="metric-note">Dipakai hari ini</div></div>
+        <div class="metric-card"><span class="metric-label">Sisa Estimasi</span><span class="metric-value" id="metric-remaining">-</span><div class="metric-note">Berdasarkan DAILY_AI_LIMIT</div></div>
+      </section>
+
+      <section id="panel-status" class="panel active">
+        <div class="panel-title">
+          <div><h2>Informasi & Koneksi</h2><p>Detail identitas bot, engine AI, dan QR login jika sesi belum terhubung.</p></div>
+          <span class="pill">Auto refresh</span>
+        </div>
+        <div class="engine-grid">
+          <div class="engine-card"><span class="engine-label">Nama Bot</span><span class="engine-value" id="bot-name">-</span></div>
+          <div class="engine-card"><span class="engine-label">Provider AI</span><span class="engine-value" id="ai-provider">-</span></div>
+          <div class="engine-card"><span class="engine-label">Model Aktif</span><span class="engine-value" id="active-model">-</span></div>
+        </div>
+        <div class="model-control">
+          <div class="model-control-header">
+            <div>
+              <h3>Ganti Model AI</h3>
+              <p>Pilih model, lalu simpan. Perubahan langsung dipakai untuk chat berikutnya.</p>
+            </div>
+            <span class="pill">Live config</span>
+          </div>
+          <div class="model-form">
+            <div class="model-select-wrap">
+              <label for="model-select">Model tersedia</label>
+              <select id="model-select" class="model-select">
+                <option value="gemini|gemini-3.1-flash-lite">Gemini Flash Lite — cepat & stabil</option>
+                <option value="gemini|gemini-3.5-flash">Gemini 3.5 Flash — lebih pintar</option>
+                <option value="groq|llama-3.1-8b-instant">Groq Llama 3.1 8B — respons kilat</option>
+                <option value="groq|llama-3.3-70b-versatile">Groq Llama 3.3 70B — logika kuat</option>
+              </select>
+            </div>
+            <button id="save-model-btn" class="btn-save" onclick="saveModel()">Simpan Model</button>
+          </div>
+        </div>
+        <div class="model-control">
+          <div class="model-control-header">
+            <div>
+              <h3>Estimasi Kuota AI</h3>
+              <p>Tracking lokal jumlah request bot hari ini. Bukan kuota resmi Google/Groq.</p>
+            </div>
+            <span class="pill" id="usage-pill">0 / 1500</span>
+          </div>
+          <button id="reset-usage-btn" class="btn-save" onclick="resetUsage()">Reset Usage Hari Ini</button>
+        </div>
+        <div id="qr-section" class="qr-container">
+          <div class="qr-copy">
+            <h3>Scan QR Code</h3>
+            <p>Hubungkan bot dengan WhatsApp. Buka WhatsApp → Perangkat Tertaut → Tautkan Perangkat, lalu scan kode ini.</p>
+            <div class="qr-instruction">QR otomatis hilang setelah koneksi berhasil.</div>
+          </div>
+          <div class="qr-image"><img id="qr-img" src="" alt="WhatsApp QR Code"></div>
+        </div>
+      </section>
+
+      <section id="panel-knowledge" class="panel">
+        <div class="panel-title">
+          <div><h2>Referensi Dokumen Pengetahuan</h2><p>Ubah sumber jawaban bot. Simpan perubahan setelah selesai.</p></div>
+          <span class="pill">knowledge.txt</span>
+        </div>
+        <div class="editor-container">
+          <div class="editor-toolbar"><span>Tip: tulis aturan, FAQ, harga, jadwal, dan gaya bahasa bot.</span><span id="knowledge-count">0 karakter</span></div>
+          <textarea id="knowledge-editor" class="text-editor" placeholder="Masukkan panduan sekolah/bisnis/institusi Anda di sini..."></textarea>
+          <button id="save-knowledge-btn" class="btn-save" onclick="saveKnowledge()">Simpan Perubahan</button>
+        </div>
+      </section>
+
+      <section id="panel-chats" class="panel">
+        <div class="panel-title">
+          <div><h2>Aktivitas Obrolan Pengguna</h2><p>Pilih nomor untuk membaca percakapan tersimpan.</p></div>
+          <span class="pill" id="chat-count-pill">0 chat</span>
+        </div>
+        <div class="chats-layout">
+          <div class="chats-list" id="chats-list"><div class="empty-viewer">Memuat obrolan...</div></div>
+          <div class="chat-viewer">
+            <div class="viewer-header" id="chat-header">Pilih Obrolan</div>
+            <div class="viewer-body" id="chat-body"><div class="empty-viewer">Pilih salah satu nomor obrolan di sebelah kiri untuk melihat percakapan.</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-notif" class="toast">Data berhasil disimpan!</div>
+
+  <script>
+    let activeTab = 'status';
+    let currentSelectedChat = '';
+
+    const editor = document.getElementById('knowledge-editor');
+    editor.addEventListener('input', updateKnowledgeCount);
+
+    function switchTab(tabId, event) {
+      activeTab = tabId;
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById(`panel-${tabId}`).classList.add('active');
+      if (tabId === 'knowledge') loadKnowledge();
+      if (tabId === 'chats') loadChats();
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast-notif');
+      toast.innerText = message;
+      toast.classList.toggle('error', isError);
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function normalizeStatus(status) {
+      return String(status || 'disconnected').toLowerCase();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const status = normalizeStatus(data.connectionStatus);
+        const provider = (data.aiProvider || 'Gemini').toUpperCase();
+
+        document.getElementById('bot-name').innerText = data.botName || 'CS Bot';
+        document.getElementById('ai-provider').innerText = provider;
+        document.getElementById('active-model').innerText = data.activeModel || '-';
+        document.getElementById('metric-status').innerText = status;
+        document.getElementById('metric-provider').innerText = provider;
+        syncModelSelect(data.aiProvider, data.activeModel);
+
+        const badge = document.getElementById('connection-badge');
+        badge.innerText = status;
+        badge.className = 'status-badge ' + status;
+
+        const qrSection = document.getElementById('qr-section');
+        if ((status === 'disconnected' || status === 'connecting') && data.qr) {
+          qrSection.style.display = 'flex';
+          document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data.qr)}`;
+        } else {
+          qrSection.style.display = 'none';
+        }
+      } catch (err) {
+        console.error('Gagal mengambil status:', err);
+      }
+    }
+
+    function updateKnowledgeCount() {
+      document.getElementById('knowledge-count').innerText = `${editor.value.length.toLocaleString('id-ID')} karakter`;
+    }
+
+    async function loadKnowledge() {
+      try {
+        const res = await fetch('/api/knowledge');
+        const data = await res.json();
+        editor.value = data.content || '';
+        updateKnowledgeCount();
+      } catch (err) {
+        console.error('Gagal memuat knowledge:', err);
+        showToast('Gagal memuat dokumen pengetahuan!', true);
+      }
+    }
+
+    async function saveKnowledge() {
+      const content = editor.value;
+      const button = document.getElementById('save-knowledge-btn');
+      button.disabled = true;
+      button.innerText = 'Menyimpan...';
+      try {
+        const res = await fetch('/api/knowledge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        const result = await res.json();
+        showToast(result.success ? 'Dokumen pengetahuan berhasil disimpan!' : 'Gagal menyimpan dokumen!', !result.success);
+      } catch (err) {
+        console.error('Gagal menyimpan:', err);
+        showToast('Terjadi kesalahan jaringan!', true);
+      } finally {
+        button.disabled = false;
+        button.innerText = 'Simpan Perubahan';
+      }
+    }
+
+    function syncModelSelect(provider, model) {
+      const select = document.getElementById('model-select');
+      if (!select || !provider || !model) return;
+      const value = `${String(provider).toLowerCase()}|${model}`;
+      if ([...select.options].some(option => option.value === value)) {
+        select.value = value;
+      }
+    }
+
+    async function saveModel() {
+      const select = document.getElementById('model-select');
+      const button = document.getElementById('save-model-btn');
+      const [provider, model] = select.value.split('|');
+      button.disabled = true;
+      button.innerText = 'Menyimpan...';
+      try {
+        const res = await fetch('/api/model', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, model })
+        });
+        const result = await res.json();
+        if (!res.ok || !result.success) {
+          showToast(result.error || 'Gagal mengganti model!', true);
+          return;
+        }
+        showToast('Model AI berhasil diganti!');
+        await fetchStatus();
+      } catch (err) {
+        console.error('Gagal mengganti model:', err);
+        showToast('Terjadi kesalahan jaringan!', true);
+      } finally {
+        button.disabled = false;
+        button.innerText = 'Simpan Model';
+      }
+    }
+
+    async function loadUsage() {
+      try {
+        const res = await fetch('/api/usage');
+        const data = await res.json();
+        document.getElementById('metric-usage').innerText = `${data.requests || 0}/${data.limit || 0}`;
+        document.getElementById('metric-remaining').innerText = (data.remaining || 0).toLocaleString('id-ID');
+        document.getElementById('usage-pill').innerText = `${data.requests || 0} / ${data.limit || 0}`;
+      } catch (err) {
+        console.error('Gagal memuat usage:', err);
+      }
+    }
+
+    async function resetUsage() {
+      const button = document.getElementById('reset-usage-btn');
+      button.disabled = true;
+      button.innerText = 'Reset...';
+      try {
+        const res = await fetch('/api/usage/reset', { method: 'POST' });
+        const result = await res.json();
+        showToast(result.success ? 'Usage hari ini direset!' : 'Gagal reset usage!', !result.success);
+        await loadUsage();
+      } catch (err) {
+        console.error('Gagal reset usage:', err);
+        showToast('Terjadi kesalahan jaringan!', true);
+      } finally {
+        button.disabled = false;
+        button.innerText = 'Reset Usage Hari Ini';
+      }
+    }
+
+    async function loadChats() {
+      const chatsList = document.getElementById('chats-list');
+      try {
+        const res = await fetch('/api/chats');
+        const data = await res.json();
+        const chats = data.chats || [];
+        document.getElementById('metric-chats').innerText = chats.length.toLocaleString('id-ID');
+        document.getElementById('chat-count-pill').innerText = `${chats.length} chat`;
+
+        if (chats.length > 0) {
+          chatsList.innerHTML = '';
+          chats.forEach(chat => {
+            const div = document.createElement('div');
+            div.className = `chat-item ${currentSelectedChat === chat.id ? 'active' : ''}`;
+            div.onclick = (event) => selectChat(chat.id, event);
+            div.innerHTML = `<span class="chat-phone">+${chat.id}</span><span class="chat-badge">${chat.messageCount}</span>`;
+            chatsList.appendChild(div);
+          });
+        } else {
+          chatsList.innerHTML = '<div class="empty-viewer">Tidak ada obrolan aktif.</div>';
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar chat:', err);
+        chatsList.innerHTML = '<div class="empty-viewer">Gagal memuat obrolan.</div>';
+      }
+    }
+
+    async function selectChat(chatId, event) {
+      currentSelectedChat = chatId;
+      document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById('chat-header').innerText = `Percakapan: +${chatId}`;
+      const body = document.getElementById('chat-body');
+      body.innerHTML = '<div class="empty-viewer">Memuat pesan...</div>';
+
+      try {
+        const res = await fetch(`/api/chats/${chatId}`);
+        const data = await res.json();
+        if (data.history && data.history.length > 0) {
+          body.innerHTML = '';
+          data.history.forEach(msg => {
+            if (msg.role === 'system') return;
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${msg.role}`;
+            bubble.innerText = msg.content || '[Media]';
+            body.appendChild(bubble);
+          });
+          body.scrollTop = body.scrollHeight;
+        } else {
+          body.innerHTML = '<div class="empty-viewer">Obrolan kosong.</div>';
+        }
+      } catch (err) {
+        console.error('Gagal memuat detail obrolan:', err);
+        body.innerHTML = '<div class="empty-viewer">Gagal memuat pesan.</div>';
+      }
+    }
+
+    setInterval(fetchStatus, 3000);
+    setInterval(loadUsage, 5000);
+    setInterval(() => { if (activeTab === 'chats') loadChats(); }, 10000);
+    fetchStatus();
+    loadUsage();
+    loadChats();
+  </script>
+</body>
+</html>

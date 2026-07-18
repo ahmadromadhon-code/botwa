@@ -1,0 +1,31 @@
+--- Resolving and Testing Cobalt API Servers ---
+
+Resolving Host: cobalt-api.meowing.de
+=> DNS resolved to: 104.21.94.58, 172.67.220.42
+POSTing to: https://cobalt-api.meowing.de/
+[FAILED] https://cobalt-api.meowing.de/ -> 400 - {"status":"error","error":{"code":"error.api.auth.jwt.missing"}}
+
+Resolving Host: api.cobalt.blackcat.sweeux.org
+=> DNS resolved to: 67.217.244.60
+POSTing to: https://api.cobalt.blackcat.sweeux.org/
+[FAILED] https://api.cobalt.blackcat.sweeux.org/ -> 400 - {"status":"error","error":{"code":"error.api.fetch.empty"}}
+
+Resolving Host: cobalt-api.clxxped.lol
+=> DNS resolved to: 172.67.209.144, 104.21.77.154
+POSTing to: https://cobalt-api.clxxped.lol/
+[FAILED] https://cobalt-api.clxxped.lol/ -> 400 - {"status":"error","error":{"code":"error.api.auth.jwt.missing"}}
+
+Resolving Host: cobalt-api.canine.tools
+=> DNS Lookup Failed: queryA ENODATA cobalt-api.canine.tools
+
+Resolving Host: cobalt-api.kittycat.boo
+=> DNS Lookup Failed: queryA ENOTFOUND cobalt-api.kittycat.boo
+
+Resolving Host: cobalt-api.xenon.zone
+=> DNS Lookup Failed: queryA ENODATA cobalt-api.xenon.zone
+
+Resolving Host: cobalt-api.squair.xyz
+=> DNS Lookup Failed: queryA ENOTFOUND cobalt-api.squair.xyz
+
+Resolving Host: cobalt-api.cjs.nz
+=> DNS Lookup Failed: queryA ENOTFOUND cobalt-api.cjs.nz

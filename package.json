@@ -1,0 +1,35 @@
+{
+  "name": "bot-wa-ai",
+  "version": "1.0.0",
+  "description": "WhatsApp Chatbot AI menggunakan Baileys.js dan Groq/Gemini",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@bochilteam/scraper": "^5.0.1",
+    "@google/genai": "^2.8.0",
+    "@mrnima/instagram-downloader": "^1.0.0",
+    "@openrouter/sdk": "^0.12.79",
+    "@sasmeee/igdl": "^0.0.1-security",
+    "@whiskeysockets/baileys": "^7.0.0-rc13",
+    "api-dylux": "^1.8.6",
+    "axios": "^1.17.0",
+    "btch-downloader": "^6.0.32",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "instagram-url-direct": "^2.0.7",
+    "nayan-media-downloader": "^0.0.1-security",
+    "nayan-videos-downloader": "^0.0.1-security",
+    "pino": "^10.3.1",
+    "qrcode-terminal": "^0.12.0",
+    "ruhend-scraper": "^10.0.3",
+    "snapinsta": "^1.0.5",
+    "snapsave-media-downloader": "^2.4.0",
+    "wa-sticker-formatter": "^4.4.4"
+  }
+}
